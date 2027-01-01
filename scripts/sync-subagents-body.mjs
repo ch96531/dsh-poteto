@@ -24,7 +24,9 @@ export function syncSubagentsBody(root = resolve(fileURLToPath(new URL('..', imp
   const inSync = next === lib
   if (!inSync && !checkOnly) writeFileSync(libPath, next, 'utf8')
 
-  const roundTrip = current[1].replace(/\\(`|\\|\$\{)/g, '$1')
+  const written = next.match(re)
+  if (written === null) throw new Error('DSH_SUBAGENTS_BODY literal not found after sync')
+  const roundTrip = written[1].replace(/\\(`|\\|\$\{)/g, '$1')
   if (roundTrip !== body) {
     const detail = 'persona.md Subagents ' + body.length + ' chars, constant ' + roundTrip.length + ' chars'
     throw new Error(
@@ -32,6 +34,9 @@ export function syncSubagentsBody(root = resolve(fileURLToPath(new URL('..', imp
         ? 'DSH_SUBAGENTS_BODY is out of sync with presets/poteto/persona.md (' + detail + '). Run `npm run sync:subagents`.'
         : 'round-trip mismatch between persona.md and the constant (' + detail + ')',
     )
+  }
+  if (checkOnly && !inSync) {
+    throw new Error('DSH_SUBAGENTS_BODY is out of sync with presets/poteto/persona.md. Run `npm run sync:subagents`.')
   }
   return { inSync, chars: body.length }
 }

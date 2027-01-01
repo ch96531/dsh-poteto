@@ -131,6 +131,44 @@ test('subagents constant stays in sync with persona.md and the sync script repor
   assert.equal(DSH_SUBAGENTS_BODY, body, 'constant must equal the persona Subagents section byte for byte')
 })
 
+test('subagents rule makes agent_preset the default for every subagent call', () => {
+  const persona = readFileSync(resolve(root, 'presets/poteto/persona.md'), 'utf8').replace(/\r\n/g, '\n')
+  const body = persona.match(/## Subagents\n\n([\s\S]*?)\n\n## Writing the reply/)[1]
+  assert.match(body, /every `subagent` call by default/, 'rule must default to passing agent_preset')
+  assert.match(body, /project-review/, 'rule must name a skill outside the routed list')
+  assert.doesNotMatch(body, /for any subagent you spawn inside a playbook step/, 'rule must not gate agent_preset on playbook-step membership')
+})
+
+test('sync script writes a changed Subagents body without failing its round-trip check', async () => {
+  const { syncSubagentsBody } = await import('../scripts/sync-subagents-body.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-poteto-sync-'))
+  mkdirSync(join(dir, 'presets/poteto'), { recursive: true })
+  mkdirSync(join(dir, 'lib'), { recursive: true })
+  writeFileSync(join(dir, 'presets/poteto/persona.md'), FIXTURE_PERSONA)
+  writeFileSync(join(dir, 'lib/dsh-skills-build.js'), 'export const DSH_SUBAGENTS_BODY = `old body`\n')
+  const first = syncSubagentsBody(dir)
+  assert.equal(first.inSync, false)
+  assert.match(readFileSync(join(dir, 'lib/dsh-skills-build.js'), 'utf8'), /DSH_SUBAGENTS_BODY = `Subagents body\.`/)
+  const second = syncSubagentsBody(dir)
+  assert.equal(second.inSync, true)
+  removeDir(dir)
+})
+
+test('--check exits non-zero on drift instead of reporting in sync', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-poteto-check-'))
+  mkdirSync(join(dir, 'scripts'), { recursive: true })
+  mkdirSync(join(dir, 'presets/poteto'), { recursive: true })
+  mkdirSync(join(dir, 'lib'), { recursive: true })
+  writeFileSync(join(dir, 'scripts/sync-subagents-body.mjs'), readFileSync(resolve(root, 'scripts/sync-subagents-body.mjs'), 'utf8'))
+  writeFileSync(join(dir, 'presets/poteto/persona.md'), FIXTURE_PERSONA)
+  writeFileSync(join(dir, 'lib/dsh-skills-build.js'), 'export const DSH_SUBAGENTS_BODY = `old body`\n')
+  const res = spawnSync(process.execPath, ['scripts/sync-subagents-body.mjs', '--check'], { cwd: dir, encoding: 'utf8' })
+  assert.notEqual(res.status, 0, 'drifted constant must fail --check')
+  assert.doesNotMatch(res.stdout, /in sync/)
+  assert.equal(readFileSync(join(dir, 'lib/dsh-skills-build.js'), 'utf8'), 'export const DSH_SUBAGENTS_BODY = `old body`\n', '--check must not write')
+  removeDir(dir)
+})
+
 test('poteto-agent preset reads poteto-mode and worker rules before work', () => {
   const p = readFileSync(resolve(root, 'presets/poteto-agent/persona.md'), 'utf8')
   assert.ok(p.includes('poteto-mode'))

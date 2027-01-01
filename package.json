@@ -1,7 +1,7 @@
 {
   "name": "dsh-poteto",
   "description": "DSH-native poteto agent preset: concise replies, deliberate subagents, unslopped prose, simple code, verified work. 60 pstack skills and a dedicated subagent preset.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",

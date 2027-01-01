@@ -17,7 +17,7 @@ Select the `poteto` agent preset for the main session. `/poteto-mode` is a user-
 | Upstream (Cursor) | DSH |
 | --- | --- |
 | `Task` | `subagent` (fresh context) or `subagent_fork` (inherits conversation) |
-| `subagent_type` | `agent_preset` (`"poteto-agent"` for playbook-step delegates; omit for general workers) |
+| `subagent_type` | `agent_preset` (`"poteto-agent"` by default; omit only for the routed workflow skills that say so) |
 | `run_in_background`, `readonly`, `environment`, `cloud_base_branch` | Not tool fields. Children run managed and async; put read-only instructions in `prompt`; workers run locally in their own worktrees |
 | `AskQuestion` | `ask_user_question` (`multi_select: true` per question) |
 | Todolist / `TodoWrite` | `todo_write` |
@@ -31,8 +31,8 @@ Select the `poteto` agent preset for the main session. `/poteto-mode` is a user-
 
 `subagent` requires `description` (3-5 words) and `prompt`. Optional: `name` (unique lowercase kebab-case, never `lead`), `agent_preset`, and `provider` + `model` + `reasoning_effort` supplied together or all omitted.
 
-- Playbook-step delegates: `agent_preset: "poteto-agent"`; kickoff first line `Read <path>/worker.md before anything else.` where `<path>` is the absolute `poteto-mode` skill folder.
-- General workers (`swarm`, `arena`, `interrogate`, `how`, `no-comments`): omit `agent_preset` so the child inherits the caller's preset.
+- Default for every call: `agent_preset: "poteto-agent"`; kickoff first line `Read <path>/worker.md before anything else.` where `<path>` is the absolute `poteto-mode` skill folder.
+- Routed workflow skills (`swarm`, `arena`, `interrogate`, `how`, `no-comments`, `recall`) say in their own text to omit `agent_preset` so the child inherits the caller's preset. Follow the skill text, not a judgement about whether the step counts as a "playbook step".
 - `subagent_fork`: takes `description` and `prompt` only; no `agent_preset` or route fields.
 - Parallel spawns go in one assistant message. Calls return a child name immediately; completion notices arrive from the runtime. Use `send_message`, `list_agents`, `interrupt_agent` to manage children.
 

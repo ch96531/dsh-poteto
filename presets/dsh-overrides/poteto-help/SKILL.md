@@ -44,7 +44,7 @@ On DSH:
 
 - Selecting the **`poteto` agent preset** keeps poteto's persona, autonomy rules, subagent defaults, and DSH tool mapping in the system prompt across turns.
 - Typing **`/poteto-mode <task>`** (or picking `/poteto-mode` from the `/` menu) injects the full `poteto-mode` skill body once for that task: Principles index, triggers, and playbook routing. The main chat runs the playbook itself and copies its steps into `todo_write`. DSH has no separate "Custom Mode" toggle for skills because the `poteto` preset already carries the persistent persona.
-- Delegates spawned inside playbook steps use `subagent` with `agent_preset: "poteto-agent"`. That preset loads `poteto-mode` first and follows `worker.md`. To get the same delegate style for your own `subagent` call, pass `agent_preset: "poteto-agent"` and start `prompt` with `Read <absolute path to poteto-mode/worker.md> before anything else.`
+- By default every `subagent` call uses `agent_preset: "poteto-agent"`, whether it runs inside a playbook step or not. That preset loads `poteto-mode` first and follows `worker.md`. Routed workflow skills (`swarm`, `arena`, `interrogate`, `how`, `no-comments`, `recall`) omit the preset so workers inherit yours. Start `prompt` with `Read <absolute path to poteto-mode/worker.md> before anything else.`
 
 ## Pick a skill
 
