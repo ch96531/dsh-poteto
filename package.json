@@ -1,17 +1,22 @@
 {
   "name": "dsh-poteto",
-  "description": "poteto-style agent preset for DeepSeek Harness, adapted from backnotprop/pstack (MIT): concise replies, deliberate subagents, unslopped prose, simple code, verified work.",
-  "version": "0.1.0",
+  "description": "DSH-native poteto agent preset: concise replies, deliberate subagents, unslopped prose, simple code, verified work. 60 pstack skills and a dedicated subagent preset.",
+  "version": "0.2.3",
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",
+  "homepage": "https://github.com/ch96531/dsh-poteto",
   "repository": {
     "type": "git",
-    "url": "https://github.com/backnotprop/pstack"
+    "url": "https://github.com/ch96531/dsh-poteto"
   },
   "scripts": {
+    "build:skills": "node scripts/build-dsh-skills.mjs",
+    "pretest": "node scripts/build-dsh-skills.mjs",
     "test": "node --test tests/",
+    "prepack": "node scripts/build-dsh-skills.mjs",
     "pack": "node scripts/pack.mjs",
+    "pack:all": "node scripts/pack-all.mjs",
     "pack:dry-run": "node scripts/build-package.mjs --dry-run",
     "pack:build": "node scripts/build-package.mjs"
   },
@@ -34,10 +39,11 @@
   "files": [
     "lib/**/*.js",
     "presets",
-    "skills",
+    "dist/skills",
     "locale",
     "cordis.patch.yml",
     "README.md",
+    "README.zh.md",
     "NOTICE",
     "LICENSE"
   ]

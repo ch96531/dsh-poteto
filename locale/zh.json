@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Poteto",
-    "description": "poteto 风格 agent 预设：简洁回复、有意识派子代理、去 AI 味文字、简单代码、验证优先（源自 pstack，MIT）。"
+    "description": "DSH 原生 poteto 预设：简洁回复、按需派子代理、去 AI 腔、代码从简、验证优先；含 60 个 pstack 技能与子代理预设。",
+    "detail": "README.zh.md"
   }
 }

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'poteto-mapping'
 export const inject = ['systemPrompt']
 
-export const SKILLS_DIR = fileURLToPath(new URL('../../skills', import.meta.url)).replace(/\\/g, '/')
+export const SKILLS_DIR = fileURLToPath(new URL('../../dist/skills', import.meta.url)).replace(/\\/g, '/')
 export const MAPPING_FILE = fileURLToPath(new URL('./dsh-mapping.md', import.meta.url))
 
 export function renderMapping(text, skillsDir = SKILLS_DIR) {

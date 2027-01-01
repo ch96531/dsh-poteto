@@ -1,10 +1,12 @@
 export declare const name: string;
 export declare const inject: string[];
 export declare const POTETO_PRESET_ID: string;
-export declare const SKILLS_DIR: string;
+export declare const POTETO_AGENT_PRESET_ID: string;
 export declare const PRESET_DIR: string;
+export declare const AGENT_PRESET_DIR: string;
+export declare const SKILLS_DIR: string;
 export declare function parseFrontmatter(text: string): { meta: Record<string,string>; content: string } | undefined;
 export declare function readSkill(dir: string, file?: string): Record<string, unknown>;
 export declare function allSkills(dir?: string): Array<Record<string, unknown>>;
 export declare function parsePresetYml(text: string): Record<string,string>;
-export declare const apply: (ctx: any, config?: any) => any;
+export declare const apply: (ctx: any) => any;

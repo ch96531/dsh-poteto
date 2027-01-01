@@ -1,12 +1,28 @@
 # dsh-poteto
 
-DeepSeek Harness 的 agent 预设，把 poteto 的 pstack 风格（concise 回复、有意识的子代理、去 AI 味文风、简单代码、验证优先）接入 DSH。
+DeepSeek Harness（DSH）的 poteto 风格 agent 预设：简洁回复、按需并行派子代理、去 AI 腔、代码从简、验证优先；内置 60 个 pstack 技能与 `poteto-agent` 子代理预设。
 
-- **上游来源**：[backnotprop/pstack](https://github.com/backnotprop/pstack)（MIT，Copyright (c) 2026 Lauren Tan）。它是 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) 的镜像，本仓库 `skills/` 与 `agents/` 等内容来自该镜像的 `main` 分支。
-- **本仓库的改动**：仅为 DSH 预设的打包与挂载（计划中），不改动上游 skill 的语义。上游 `MIRROR.md` 描述了镜像同步流程。
+- **本仓库**：<https://github.com/ch96531/dsh-poteto>
+- **上游来源**：[backnotprop/pstack](https://github.com/backnotprop/pstack)（MIT，Copyright (c) 2026 Lauren Tan），是 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) 的镜像；`skills/`、`agents/` 等保持上游原样。
+- **预设**：`poteto`（主会话）与 `poteto-agent`（子代理）。
+- **适配方式**：构建时从上游镜像生成 `dist/skills/`（工具名、子代理字段、模型路由、会话路径、脚本安全门全部改写为 DSH 写法），对模型可读 Markdown 中的 Cursor 专属残留零容忍；生成的脚本 `package.json` 去掉 Cursor scope。预设注入 persona 与 DSH 工具映射；模型设置写入 `~/.agents/pstack-models.md`（`<provider>/<model> <effort>`）。
+- **插件介绍**：中文见 [`README.zh.md`](README.zh.md)；详细映射见 [`docs/harness/dsh.md`](docs/harness/dsh.md)。
 - **许可**：上游 MIT 保留，见 `LICENSE`。
 
-> 状态：可加载（`npm test` 4/4 通过，60 个 pstack skill 全部校验 frontmatter 与 kebab-case 名称）。尚未在真实 DSH 宿主里做端到端验证（见下文）。
+## 安装与使用
+
+```bash
+npm test                        # 重新生成 dist/skills 并跑全部测试
+npm run pack:all                # 一键：测试 + 构建 + 打包（或双击根目录 pack.cmd）
+npm run pack:all -- --install   # 打包后安装到 desktop profile；--profile <name> 指定其他 profile
+dsh plugin --profile desktop add ./publish/dsh-poteto-<version>.tgz
+```
+
+1. 主会话选择 `poteto` 预设；子代理预设为 `poteto-agent`。
+2. `/setup-pstack` 选择各角色模型与推理预算；`/poteto-mode <任务>` 注入 playbook 路由。
+3. 60 个 pstack skill 均可被 `skill` 工具调用，也可用 `/how`、`/unslop`、`/swarm` 等直接触发。
+
+> 升级：先提升 `package.json` 版本号，再重新打包安装；DSH 对本地 `file:` 包没有界面内更新按钮。状态与验证记录见 `HANDOFF.md`。
 
 ---
 

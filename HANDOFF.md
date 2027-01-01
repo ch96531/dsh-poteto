@@ -1,46 +1,27 @@
 # HANDOFF
 
-写于 2027-01-01 21:32 (+08:00)。快照可能已经移动：动手前先重查包内文件与 desktop profile（`dsh plugin --profile desktop list`）。本目录不是 git 仓库，没有 sha 可引用。
+写于 2027-01-01 23:08 (+08:00)。动手前先查 `git status --short`、`dsh plugin --profile desktop list`。
 
 ## Objective
 
-把 dsh-poteto 做成可用的 DSH 预设：poteto-mode 的行为指令与 skills 逐字接入，并让子代理能以 poteto-agent 人设启动。
+把 dsh-poteto 完整适配为 DSH 原生插件（v0.2.3），并完善仓库门面、插件介绍与仓库链接。
 
 ## Status
 
-- 已落地（工作区）：`poteto` 预设（persona 逐字取自上游 poteto-mode 的 Non-negotiables / Autonomy / Subagents / Writing the reply 与 worker.md）；DSH 映射段经 `poteto-mapping.mjs` 运行时注入，`{{SKILLS_DIR}}` 解析为真实路径；60 个 pstack skill 经 `poteto-skills.mjs` 注册。
-- 已落地（工作区）：第二个预设 `poteto-agent`（persona 取自 `agents/poteto-agent.md`，order 8）；`poteto` 的 `tool-subagent` 行设 `allowedAgentPresets: [poteto-agent]`，子代理可传 `agent_preset: poteto-agent`。
-- 已打包：`publish/dsh-poteto-0.1.0.tgz`（683 条目）。用户已在桌面端装上旧版并确认新会话可见。
-- 明确未做：新 `poteto-agent` 版本未在桌面端重装验证；`comment-sicko` 未挂载为可调用预设；没有 git 历史，无法做 release 或 tag。
-
-## Next action
-
-在桌面端重新装 `publish/dsh-poteto-0.1.0.tgz`，新开会话让模型派一个子代理，确认它带 `agent_preset: poteto-agent`，且子代理先读 `poteto-mode/SKILL.md`。
-
-## Files changed
-
-- 预设：`presets/poteto/`（agent.cordis.yml、persona.md、dsh-mapping.md、poteto-mapping.mjs、poteto-skills.mjs、preset.yml）
-- 预设：`presets/poteto-agent/`（agent.cordis.yml、persona.md、preset.yml）
-- 宿主：`lib/index.js`（同时声明两份预设）
-- 测试：`tests/apply.test.mjs`、`tests/poteto.test.mjs`、`tests/index.js`
-- 打包：`scripts/build-package.mjs`、`scripts/pack.mjs`、`package.json`、`publish/`
+- 已完成并提交推送（v0.2.3）：
+  - DSH 适配主体：`lib/dsh-skills-build.js` 从上游 `skills/` 镜像生成 `dist/skills/`（60 skill，9 份覆盖模板，违禁 Cursor 词 fail-closed）；60 个 skill 全部 `modelInvocable: true` + `resourceBase`；主/子预设 `poteto`、`poteto-agent` 使用原生工具，`allowedAgentPresets: [poteto-agent]`，行同步由测试守护。
+  - 打包与一键脚本：`scripts/pack-all.mjs`、`pack.cmd`、`npm run pack:all`（测试 → 构建 → 打包 → `--install`）；`build-package.mjs` 支持 `--dry-run` 不写盘与失败回滚；`lib/package-entries.js` 校验包条目。
+  - 门面：`.gitignore` 完善；`locale/zh.json` / `locale/en.json` 精简插件介绍并配 `meta.detail`（中文指向新增 `README.zh.md`）；`package.json` / `plugin.json` 的 `homepage`、`repository` 指向 `https://github.com/ch96531/dsh-poteto`。
+- 已装：desktop profile 已升级到 `dsh-poteto 0.2.3`；DSH Desktop 需重启/重载以刷新插件页元数据。
+- 未做：重启后的 Desktop UI 手工会话验证；`/setup-pstack` 实跑；Windows Git Bash 下 `.sh` 脚本实跑。
 
 ## Validation
 
-- `node --test tests/` → 9/9 通过（最近一次在 poteto-agent 改动之后）。
-- `scripts/build-package.mjs` → 写出 `publish/dsh-poteto-0.1.0.tgz`（683 条目），tar 列表确认含 `presets/poteto-agent/` 三个文件，无 `.staging-*` 残留。
-- 两份预设经 `readPresetDefinition` 解析：poteto 19 行，poteto-agent 18 行，persona 内容正确。
-- 未运行：宿主内端到端（派子代理、persona 是否进入 system prompt）。桌面端会话存储里未找到注入痕迹，原因未查清。
+- `npm run pack:all -- --install` → 30/30 通过，`publish/dsh-poteto-0.2.3.tgz`（637 条目），desktop profile 安装成功。
+- DSH `dsh-plugin-detail` 验证：`zh` 详情取 `README.zh.md`、`en` 取 `README.md`；`dshmarket` 仓库身份为 `ch96531/dsh-poteto`（「查看仓库↗」→ `https://github.com/ch96531/dsh-poteto`）。
+- 上游镜像 `skills/`、`agents/`、`docs/guide` 保持 HEAD `d5cf3bd` 原样；`dist/`、`publish/`、`.workbuddy-ai/` 已 gitignore。
 
-## Risks, blockers, open questions
+## Notes
 
-- `agent_preset` 是否真的在桌面端生效，未实测。
-- 子代理能否读到 `SKILL.md`，依赖它自己的 read 能力，未实测。
-- 本目录无 git，改动无法用 sha 追溯；上游同步靠 `SYNC-LOG.md` 与 `MIRROR.md`。
-- 打包脚本在 Windows 上 staging 目录偶尔删不掉，已加 try/catch 并手工清理过一次。
-
-## Suggested skills
-
-- `pstack`（任务路由）与 `setup-pstack`（模型设置）
-- `octavia-handoff`（维护本文件）
-- `writing-files-safely`（改 persona、映射等会被注入模型的文件时）
+- `~/.dsh/profiles/poteto-verify` 与 `poteto-e2e` 为历史验证 profile，未自动删除。
+- `make-bot-ui` 在 DSH 上仅支持“已有外部 webhook URL + key”的本地页面/中继场景。

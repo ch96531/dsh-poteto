@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Bundles the pstack skills into the host skill registry's preset layer: poteto
-// sessions see them in the model catalog and load the markdown body on demand.
-// Pattern mirrors dsh-octavia's frontend-evidence-skill.mjs (Apache-2.0).
+// Registers the DSH-adapted skill tree into this preset's layer of the host skill registry.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'poteto-skills'
 export const inject = ['skills']
 
-export const SKILLS_DIR = fileURLToPath(new URL('../../skills/', import.meta.url))
+export const SKILLS_DIR = fileURLToPath(new URL('../../dist/skills', import.meta.url)).replace(/\\/g, '/')
 
 export function parseFrontmatter(text) {
   if (typeof text !== 'string' || !/^---\r?\n/.test(text)) return undefined
@@ -25,7 +23,12 @@ export function parseFrontmatter(text) {
   return { meta, content: rest.slice(close.index + close[0].length).replace(/^(?:\r?\n)+/, '') }
 }
 
-const unquote = (s) => s.replace(/^[\"']|[\"']$/g, '')
+function unquote(s) {
+  if (s.length >= 2 && s.startsWith('"') && s.endsWith('"')) {
+    try { return JSON.parse(s) } catch { return s.slice(1, -1).replace(/\\"/g, '"') }
+  }
+  return s.replace(/^['"]|['"]$/g, '')
+}
 
 export function readSkill(dir, file = join(dir, 'SKILL.md')) {
   const raw = readFileSync(file, 'utf8')
@@ -37,12 +40,25 @@ export function readSkill(dir, file = join(dir, 'SKILL.md')) {
   if (!description) throw new Error('skill without description: ' + file)
   const modelInvocable = parsed.meta['disable-model-invocation'] !== 'true'
   const userInvocable = parsed.meta['user-invocable'] !== 'false'
-  const reg = { name: skillName, description, content: parsed.content, source: 'bundled', path: file, invocation: { modelInvocable, userInvocable } }
-  if (parsed.meta.whenToUse) reg.whenToUse = unquote(parsed.meta.whenToUse)
-  return reg
+  const baseDir = dirname(file).replace(/\\/g, '/')
+  const normalizedFile = file.replace(/\\/g, '/')
+  return {
+    name: skillName,
+    description,
+    content: parsed.content,
+    source: 'bundled',
+    provider: 'dsh-poteto',
+    path: normalizedFile,
+    resourceBase: { kind: 'directory', path: baseDir },
+    invocation: { modelInvocable, userInvocable },
+  }
 }
 
 export function allSkills(dir = SKILLS_DIR) {
+  const normalized = dir.replace(/\\/g, '/')
+  if (normalized === SKILLS_DIR && !existsSync(dir)) {
+    throw new Error('dsh-poteto: built skills missing at ' + SKILLS_DIR + '; run `npm run build:skills` (or reinstall the package)')
+  }
   if (!existsSync(dir)) return []
   const out = []
   for (const e of readdirSync(dir, { withFileTypes: true })) {

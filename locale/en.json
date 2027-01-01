@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Poteto",
-    "description": "poteto-style agent preset: concise replies, deliberate subagents, unslopped prose, simple code, verified work (from pstack, MIT)."
+    "description": "DSH-native poteto preset: concise replies, deliberate subagents, unslopped prose, simple code, verified work. 60 pstack skills plus a subagent preset.",
+    "detail": "README.md"
   }
 }
