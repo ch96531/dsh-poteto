@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+name: poteto-agent
+description: poteto-mode 派出的子代理人设：先读 poteto-mode SKILL.md，再按任务执行。由 backnotprop/pstack（MIT）改编。
+order: 8

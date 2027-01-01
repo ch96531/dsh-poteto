@@ -1,0 +1,7 @@
+NOTICE
+
+dsh-poteto bundles pstack skills from backnotprop/pstack (MIT License,
+Copyright (c) 2026 Lauren Tan), which mirrors cursor/plugins/pstack.
+The host-half and preset-row scaffolding follow dsh-octavia and
+dsh-liangshen (Apache-2.0); lib/yaml-subset.js is copied from
+dsh-octavia and remains Apache-2.0.

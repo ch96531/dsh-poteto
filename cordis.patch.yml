@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Host-half plugin row for the poteto preset package (dsh-poteto).
+- insert:
+    - id: poteto
+      name: 'dsh-poteto'

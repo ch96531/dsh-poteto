@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+name: poteto
+description: 并行协调的程序员风格：简洁回复、有意识地派子代理、去 AI 味的文字、简单代码、验证优先。由 backnotprop/pstack（MIT）改编。
+order: 7
