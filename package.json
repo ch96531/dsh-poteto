@@ -12,6 +12,8 @@
   },
   "scripts": {
     "build:skills": "node scripts/build-dsh-skills.mjs",
+    "sync:subagents": "node scripts/sync-subagents-body.mjs",
+    "check:subagents": "node scripts/sync-subagents-body.mjs --check",
     "pretest": "node scripts/build-dsh-skills.mjs",
     "test": "node --test tests/",
     "prepack": "node scripts/build-dsh-skills.mjs",

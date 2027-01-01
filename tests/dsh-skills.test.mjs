@@ -110,7 +110,7 @@ test('relative markdown links in generated skills resolve to shipped files', () 
 
 test('DSH subagent contract is shared by poteto persona and poteto-mode SKILL.md', () => {
   const persona = readFileSync(resolve(root, 'presets/poteto/persona.md'), 'utf8').replace(/\r\n/g, '\n')
-  assert.ok(persona.includes(DSH_SUBAGENTS_BODY))
+  assert.ok(persona.includes(DSH_SUBAGENTS_BODY), 'DSH_SUBAGENTS_BODY drifted from presets/poteto/persona.md; run `npm run sync:subagents`')
   assert.ok(!persona.includes('Never call a tool that shows a person a question'), 'worker-only rules stay in worker.md')
   const skill = readFileSync(join(dist, 'poteto-mode/SKILL.md'), 'utf8')
   assert.ok(skill.includes('## Subagents\n\n' + DSH_SUBAGENTS_BODY))
@@ -120,6 +120,15 @@ test('DSH subagent contract is shared by poteto persona and poteto-mode SKILL.md
   // SKILL.md reuses persona sections verbatim instead of maintaining a second copy of the triggers.
   const nonNegotiables = persona.match(/## Non-negotiables\n\n([\s\S]*?)\n\n## Autonomy/)[1]
   assert.ok(skill.includes(nonNegotiables))
+})
+
+test('subagents constant stays in sync with persona.md and the sync script reports no drift', () => {
+  const res = spawnSync(process.execPath, ['scripts/sync-subagents-body.mjs', '--check'], { cwd: root, encoding: 'utf8' })
+  assert.equal(res.status, 0, res.stderr)
+  assert.match(res.stdout, /in sync/)
+  const persona = readFileSync(resolve(root, 'presets/poteto/persona.md'), 'utf8').replace(/\r\n/g, '\n')
+  const body = persona.match(/## Subagents\n\n([\s\S]*?)\n\n## Writing the reply/)[1]
+  assert.equal(DSH_SUBAGENTS_BODY, body, 'constant must equal the persona Subagents section byte for byte')
 })
 
 test('poteto-agent preset reads poteto-mode and worker rules before work', () => {
